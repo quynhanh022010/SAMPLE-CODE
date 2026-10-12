@@ -1,77 +1,52 @@
 #include<bits/stdc++.h>
 #define fors(i, a, b, c) for (int i=(a); i<=(b); i+=(c))
 #define ford(i, a, b, c) for (int i=(a); i>=(b); i-=(c))
-#define pb push_back
+#define pub push_back
+#define pob pop_back
 #define fi first
 #define se second
+#define all(a) (a).begin(), (a).end()
+#define full(a, sz) a + 1, a + 1 + sz
+#define sz(a) (int) (a).size()
 using namespace std;
 typedef long long ll;
-typedef unsigned long long ull;
-typedef double db;
-typedef long double ldb;
+typedef long double ld;
 typedef string str;
+typedef pair<int,int> pii;
+typedef pair<ll,ll> pll;
 
-const int base = 257; 
-const int MOD = 1e9 + 7;
 const int N = 1e6 + 5;
-str s, t;
-ll hs[N], pw[N];
+const ll base = 311;
+const ll MOD = 1e9 + 7;
+str a, b;
+int n, m;
+ll power[N], hashA[N], hshB;
 
-struct Hashing {
-    void fact() {
-        pw[0] = 1;
-        fors(i, 1, N-1, 1) {
-            pw[i] = 1LL * pw[i-1] * base % MOD;
-        }
-    }
+void build() {
+    power[0] = 1;
+    fors(i, 1, n, 1) power[i] = power[i-1] * base % MOD;
 
-    void hsh(str a, int n) {
-        fors(i, 1, n, 1) {
-            hs[i] = (1LL * hs[i-1] * base + a[i]) % MOD; 
-        }
-    }
+    fors(i, 1, n, 1) hashA[i] = (hashA[i-1] * base + (a[i] - 'a' + 1)) % MOD;
+    fors(i, 1, m, 1) hshB = (hshB * base + (b[i] - 'a' + 1)) % MOD;
+}
 
-    ll HashT (str a, int m) {
-        ll res = 0;
-        fors(i, 1, m, 1) {
-            res = (res * base + a[i]) % MOD;
-        }
-        return res;
-    }
-
-    ll HashS(int L, int R) {
-        ll res = (hs[R] - hs[L-1] * pw[R - L + 1]) % MOD;
-        if (res < 0) res += MOD;
-        return res;
-    }
-};
+ll get(int i, int j) {return (hashA[j] - hashA[i-1] * power[j - i + 1] % MOD + MOD) % MOD;}
 
 int main() {
     ios::sync_with_stdio(false); cin.tie(nullptr);
 
-    cin >> s >> t;
-    Hashing Hash;
-    
-    int n = s.size();
-    int m = t.size();
-    
-    if (m > n) {
-        cout << 0 << "\n";
-        return 0;
-    }
+    cin >> a >> b;
+    n = sz(a), m = sz(b);
+    a = " " + a;
+    b = " " + b;
 
-    s = "@" + s;
-    t = "@" + t;
+    build();
 
-    Hash.fact();
-    Hash.hsh(s, n);
-      
     int cnt = 0;
     fors(i, 1, n - m + 1, 1) {
-        if (Hash.HashS(i, i + m - 1) == target) {
-            cnt++;
-        }
+        ll x = get(i, i + m - 1);
+        if (x == hshB) cnt++;
     }
 
-    cout << cnt << "\n";
+    cout << cnt;
 }
